@@ -36,18 +36,20 @@ const getmessages = async (req, res) => {
         // Fetch all messages and include the associated User's name for history loading
         const responses = await groupModel.findAll({
             where:{roomName:roomName},
-            order: [['createdAt', 'ASC']],
+            order: [['createdAt', 'DESC']],
             include: [{
                 model: User,
                 attributes: ['name']
-            }]
+            }],
+            raw:true
         });
         console.log("getiinggggggg",responses);
+        const reversedResponses = responses.reverse();
 
-        const messagesWithNames = responses.map(msg => ({
+        const messagesWithNames = reversedResponses.map(msg => ({
             message: msg.message,
             userId: msg.userId,
-            username: msg.user ? msg.user.name : 'Unknown',
+            username: msg['user.name'],
             timestamp: msg.timestamp,
             mediaUrl: msg.mediaUrl, 
             mimeType: msg.mimeType, 
@@ -118,7 +120,7 @@ const getArchivedMessages = async (roomName, beforeTimestamp) => {
     // 3. Reverse the array to send the oldest messages first
     // The frontend needs the list ordered from oldest (to be prepended first) to newest
     // (to butt up against the currently displayed messages).
-    return messages.reverse();
+    return messages;
 
 }
 module.exports = {

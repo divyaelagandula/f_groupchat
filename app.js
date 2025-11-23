@@ -14,7 +14,7 @@ const socketIo=require('./socket_io/socket')
 const grouproutes = require('./routes/group');
 const mediaroutes=require('./routes/media') // Assuming this handles the /group routes
 const groupHandlers = require('./controllers/groupcontroller'); // Import the handlers directly
-
+const suggestroutes=require('./routes/suggest')
 const port = 3000;
 const app = express();
 
@@ -24,6 +24,7 @@ app.use(express.static(path.join(__dirname, 'views')));
 app.use('/user', require('./routes/user'));
 app.use('/group', grouproutes);
 app.use('/media',mediaroutes)
+app.use('/suggest',suggestroutes)
 // server.js (Your main Express application file)
 const cron = require('node-cron');
 const { runNightlyArchiving } = require('./corntabarcheivedchats'); 

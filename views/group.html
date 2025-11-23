@@ -102,6 +102,7 @@
             flex-direction: column;
             background-color: white;
             height: calc(100vh - 20px);
+            position: relative;
             /* Adjusted height to fit within body */
             width: 78%;
             box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
@@ -207,11 +208,9 @@
             color: #128C7E;
             transform: scale(1.05);
         }
-
         .send-button:active {
             transform: scale(0.95);
         }
-
         .media-share-button {
             background: none;
             border: none;
@@ -226,17 +225,13 @@
             margin-right: 5px;
             /* Add a small gap between the media button and input */
         }
-
         .media-share-button:hover {
             color: #128C7E;
             transform: scale(1.05);
         }
-
         .media-share-button:active {
             transform: scale(0.95);
         }
-
-        /* Style for Archiving Indicators */
         #loading-history,
         .end-of-history {
             text-align: center;
@@ -245,9 +240,57 @@
             font-size: 0.9rem;
             font-weight: 500;
         }
+/* --- Updated Suggestion Box CSS --- */
+#suggestion-box {
+    position: absolute;
+    /* Use flexbox for a horizontal row */
+    display: flex !important; /* Force display flex when shown by JS */
+    flex-direction: row;
+    flex-wrap: nowrap; /* CRITICAL: Prevents suggestions from wrapping to the next line */
+    bottom: 60px; /* Slightly adjusted position */
+    left: 8px;
+    right: 8px;
+    
+    background-color: transparent; /* Make background transparent */
+    border: none; /* Remove outer border */
+    box-shadow: none; /* Remove box shadow from the container */ 
+    /* Allow horizontal scrolling */
+    overflow-x: auto; 
+    overflow-y: hidden;
+    z-index: 20;
+    padding: 5px 0; /* Minimal vertical padding */
+    gap: 8px; /* Space between the suggestion pills */
+    
+    /* Ensure it remains hidden by default until JS shows it */
+    display: none; 
+    /* The "display: flex !important;" above will take effect when JS sets style.display = 'block' */
+}
+/* --- Updated Suggestion Item CSS (Pill/Button Style) --- */
+.suggestion-item {
+    /* Style to look like a quick-reply button */
+    padding: 5px 12px;
+    cursor: pointer;
+    border: 1px solid #128C7E; /* WhatsApp-like green border */
+    border-radius: 18px; /* Pill shape */
+    font-size: 0.9rem;
+    
+    background-color: #DCF8C6; /* Light green background */
+    color: #075E54; /* Dark green text */
+    
+    /* Flexbox properties to ensure it behaves well in the row */
+    white-space: nowrap; /* Prevents text from breaking within the button */
+    flex-shrink: 0; /* CRITICAL: Prevents the button from shrinking when the row is full */
+    text-align: center;
+    
+    /* Resetting unnecessary previous styles */
+    border-bottom: none; 
+}
+.suggestion-item:hover {
+    background-color: #075E54;
+    color: #DCF8C6;
+}
     </style>
 </head>
-
 <body>
     <input type="email" id="email" placeholder="enter email for personal chat">
     <div id="sidebar">
@@ -260,9 +303,10 @@
             <h1>Divya</h1>
             <p>online</p>
         </header>
-
         <main>
         </main>
+        <div id="suggestion-box" >
+        </div>
 
         <footer class="chat-input-area">
             <input type="file" id="media-file-input" style="display: none;" accept="*/*">
@@ -281,36 +325,24 @@
     // --- Global Setup ---
     const token = localStorage.getItem('token');
     const url = `http://${window.location.hostname}:3000`;
-
-    // 🔑 User Identifier (Key for Namespaced LocalStorage) - Still used for room naming
     const userIdentifier = localStorage.getItem('phonenumber');
-
-    // Redirect if not logged in
     if (!token) {
         window.location.href = "login.html";
     }
-
-    // Initialize WebSocket connection
     const socket = io(`ws://${window.location.hostname}:3000`, {
         auth: {
             token: localStorage.getItem('token')
         }
     });
-
-    // --- State Variables ---
     let currentUserId = null;
     let currentChatType = null; // 'personal' or 'group'
     let currentRoomName = '';
     let joinedRooms = []; // Array to keep track of all joined rooms
-
-    // 🔥 ARCHIVING CURSOR: Stores the timestamp of the oldest message loaded
+  
     let oldestMessageTimestamp = new Date();
     let isLoadingHistory = false; // Flag to prevent multiple concurrent archive loads
-
-    // --- DOM Elements ---
     const messageInput = document.querySelector('.message-input');
     const sendButton = document.querySelector('.send-button');
-
     const mainContent = document.querySelector('main');
     const roomList = document.getElementById('room-list');
     const emailInput = document.getElementById('email');
@@ -321,8 +353,6 @@
         media_file_input.click()
     })
     let selectedFile = null
-
-    // --- Button Visibility Logic ---
     function updateSendButtonVisibility() {
         const hasText = messageInput.value.trim().length > 0;
         const hasFile = selectedFile !== null;
@@ -333,7 +363,6 @@
             sendButton.style.display = 'none';
         }
     }
-
     media_file_input.addEventListener('change', function () {
         if (media_file_input.files.length > 0) {
             selectedFile = media_file_input.files[0]
@@ -346,10 +375,106 @@
         updateSendButtonVisibility()
     });
 
-    // Enable/disable send button based on text input
+    // --- New Global Variables ---
+    const suggestionBox = document.getElementById('suggestion-box');
+    suggestionBox.textContent=''
+    let suggestionTimeout;
+
+    // --- Function to Fetch and Render Suggestions ---
+    async function fetchAndRenderSuggestions(text) {
+        if (text.length < 2) { // Only suggest after 2 characters
+            suggestionBox.style.display = 'none';
+            return;
+        }
+
+        try {
+            // 🚀 SERVER CALL: Replace with your actual endpoint
+            const response = await axios.get(`${url}/suggest?query=${text}`);
+            const suggestions = response.data.suggestions || [];
+            console.log(suggestions)
+            renderSuggestions(suggestions);
+
+        } catch (error) {
+            console.error("Error fetching suggestions:", error);
+            suggestionBox.style.display = 'none';
+        }
+    }
+    function renderSuggestions(suggestions) {
+        suggestionBox.innerHTML = '';
+
+        if (suggestions.length === 0) {
+            suggestionBox.style.display = 'none';
+            return;
+        }
+        suggestions.forEach(suggestion => {
+            const item = document.createElement('div');
+            item.className = 'suggestion-item';
+            item.textContent = suggestion;
+
+            item.addEventListener('click', () => {
+                const fullText = messageInput.value;
+                const lastSpaceIndex = fullText.lastIndexOf(' ');
+
+                let newText;
+                let insertedWord = suggestion; // Store the word to query later
+
+                if (lastSpaceIndex === -1) {
+                    // Case 1: Only one word is present
+                    newText = suggestion + ' ';
+                } else {
+                    // Case 2: Replace the partial word after the last space
+                    const prefix = fullText.substring(0, lastSpaceIndex + 1);
+                    newText = prefix + suggestion + ' ';
+                }
+
+                messageInput.value = newText; // Apply the corrected text
+
+                suggestionBox.style.display = 'none'; // HIDE IMMEDIATELY
+                messageInput.focus();
+                
+                // 🎯 CORRECTION: Clear any existing debounce and set a new one
+                // to fetch suggestions for the newly inserted complete word.
+                clearTimeout(suggestionTimeout);
+                suggestionTimeout = setTimeout(() => {
+                    fetchAndRenderSuggestions(insertedWord); // Query the clean word
+                }, 50); // Small delay for clean execution
+                
+                updateSendButtonVisibility();
+            });
+
+            suggestionBox.appendChild(item);
+        });
+
+        suggestionBox.style.display = 'block';
+    }
     messageInput.addEventListener('input', () => {
-        updateSendButtonVisibility()
+        updateSendButtonVisibility();
+        clearTimeout(suggestionTimeout);
+        const fullText = messageInput.value;
+        const currentTextTrimmed = fullText.trim();
+        // 1. Handle Empty Input
+        if (currentTextTrimmed.length === 0) {
+            suggestionBox.style.display = 'none';
+            return;
+        }
+        const words = fullText.trimEnd().split(/\s+/).filter(w => w.length > 0);
+        let queryWord = '';
+        if (words.length > 0) {
+            queryWord = words[words.length - 1];
+        }
+
+        // 3. Set the Debounce  suggestionBox.style.display = 'none';
+        suggestionTimeout = setTimeout(() => {
+            if (queryWord && queryWord.length >= 2) {
+                  suggestionBox.style.display = 'block'
+                // If text is long enough and the user paused typing, call the API
+                fetchAndRenderSuggestions(queryWord);
+            } else {
+                suggestionBox.style.display = 'none';
+            }
+        }, 200); // 200ms debounce
     });
+    // Enable/disable send button based on text input
     sendButton.addEventListener('click', sendMessage);
     messageInput.addEventListener('keypress', function (e) {
         if (e.key === 'Enter') {
@@ -362,7 +487,9 @@
     async function sendMessage() {
         const message = messageInput.value.trim();
         let uploadInProgress = false;
-
+       clearTimeout(suggestionTimeout); 
+        suggestionBox.style.display = 'none';
+          suggestionBox.textContent=''
         // --- A. Handle File Upload ---
         if (selectedFile) {
             uploadInProgress = true;
@@ -380,7 +507,10 @@
                 fileDisplay.textContent = '✅ Upload Complete';
                 currentUserId = response.data.userId
                 socket.emit('media', { s3url: response.data.fileurl, file: response.data.file, currentRoomName: currentRoomName })
-                messageInput.value = '';
+           messageInput.value = '';
+                suggestionBox.style.display = 'none'; 
+              
+                updateSendButtonVisibility();
 
             } catch (error) {
                 console.error('Upload Failed:', error);
@@ -400,20 +530,21 @@
         if (message.length > 0 && currentRoomName && !uploadInProgress) {
             axios.post(`${url}/group/message`, { message: message, roomName: currentRoomName }, { headers: { 'authorization': token } })
                 .then(function (response) {
-                    messageInput.value = '';
-                    currentUserId = response.data.data.userId;
-                    timestamp=response.data.data.timestamp
-                    socket.emit('new-message', { message, currentRoomName: currentRoomName ,timestamp:timestamp});
+                   messageInput.value = '';
+                   console.log('llll')
+                    suggestionBox.style.display = 'none';
                     updateSendButtonVisibility()
+                    currentUserId = response.data.data.userId;
+                    timestamp = response.data.data.timestamp
+                    socket.emit('new-message', { message, currentRoomName: currentRoomName, timestamp: timestamp });
+                    
+            
                 })
                 .catch(function (error) {
                     console.error('Error sending message via HTTP:', error);
                 });
         }
     }
-
-    // --- 🔑 Database Persistence Functions ---
-
     function saveToDatabase(rooms) {
         const payload = { rooms: rooms };
         axios.post(`${url}/user/saverooms`, payload, {
@@ -422,7 +553,6 @@
             console.error('Error saving rooms to database:', error);
         });
     }
-
     async function loadRoomsFromDatabase() {
         try {
             const response = await axios.get(`${url}/user/getrooms`, {
@@ -435,10 +565,6 @@
             joinedRooms = [];
         }
     }
-    // --- End Persistence Functions ---
-
-
-    // --- UI/Chat Management Functions ---
     function renderRoomList() {
         roomList.innerHTML = '';
         joinedRooms.forEach(roomName => {
@@ -452,6 +578,8 @@
 
             listItem.addEventListener('click', async () => {
                 if (roomName !== currentRoomName) {
+                    messageInput.value=''
+                    suggestionBox.textContent=''
                     await switchRoom(roomName);
                 }
             });
@@ -459,18 +587,13 @@
             roomList.appendChild(listItem);
         });
     }
-
     async function switchRoom(newRoomName) {
         const oldActive = document.querySelector('.active-room');
         if (oldActive) {
             oldActive.classList.remove('active-room');
         }
-
         currentRoomName = newRoomName;
-
-        // Reset the archive cursor for the new room
         oldestMessageTimestamp = new Date();
-
         socket.emit('join-room', currentRoomName);
         await getmessges();
         document.querySelector('header h1').textContent = `Chat: ${currentRoomName}`;
@@ -480,7 +603,6 @@
             newActive.classList.add('active-room');
         }
     }
-
     // Helper function to create a message element (for both text and media)
     function createMessageElement(data) {
         const messageElement = document.createElement('div');
@@ -489,9 +611,7 @@
 
         const dateObject = new Date(data.timestamp);
         const readableTime = dateObject.toLocaleTimeString('en-US', { hour: 'numeric', minute: 'numeric', hour12: true });
-
         let contentHtml = '';
-
         if (data.message) {
             contentHtml = `<p>${data.username}: ${data.message}</p>`;
         } else if (data.mediaUrl) {
@@ -518,7 +638,6 @@
                 `;
             }
         }
-
         messageElement.innerHTML = `
             ${contentHtml}
             <span style="display: block; font-size: 0.75rem; color: #aaa; margin-top: 5px;">${readableTime}</span>
@@ -526,84 +645,71 @@
 
         return messageElement;
     }
-
     // Renders one message and scrolls to bottom (for new messages)
     function appendNewMessage(data) {
         if (data.currentRoomName && data.currentRoomName !== currentRoomName) {
             return;
-        }
-
+    }
         const messageElement = createMessageElement(data);
         mainContent.appendChild(messageElement);
         mainContent.scrollTop = mainContent.scrollHeight;
     }
-
     // --- Message Fetching (Hot Table) ---
-   // Function to load recent messages from the hot table and then check the archive
-async function getmessges() {
-    if (!currentRoomName) {
-        mainContent.innerHTML = '<div style="padding: 20px; text-align: center; color: gray;">Start a new chat or select a room from the left.</div>';
-        return;
-    }
-    
-    // Flag to track if we need to load archives immediately after hot load
-    let needsArchiveCheck = false; 
-    const HOT_TABLE_LIMIT = 6; // <--- Set this to match your server's message limit
-
-    try {
-        // 1. Fetch messages from the HOT (recent) table
-        const response = await axios.get(`${url}/group/getmessages/${currentRoomName}`, { headers: { 'authorization': token } });
-        const { messages, currentUserId: serverUserId } = response.data.data;
-        currentUserId = serverUserId;
-        mainContent.innerHTML = '';
-
-        messages.forEach(msg => {
-            const messageElement = createMessageElement(msg);
-            mainContent.appendChild(messageElement);
-        });
-
-        // 2. Determine if an immediate archive load is needed
-        if (messages.length > 0) {
-            // Update cursor based on the oldest message found
-            const oldestMsg = messages[0]; 
-            oldestMessageTimestamp = new Date(oldestMsg.timestamp);
-            
-            // If the hot table returned fewer messages than the limit, 
-            // it means we've reached the start of the hot table and need the archive.
-            if (messages.length < HOT_TABLE_LIMIT) { 
+    // Function to load recent messages from the hot table and then check the archive
+    async function getmessges() {
+        if (!currentRoomName) {
+            mainContent.innerHTML = '<div style="padding: 20px; text-align: center; color: gray;">Start a new chat or select a room from the left.</div>';
+            return;
+        }
+        // Flag to track if we need to load archives immediately after hot load
+        let needsArchiveCheck = false;
+        const HOT_TABLE_LIMIT = 6; // <--- Set this to match your server's message limit
+        try {
+            // 1. Fetch messages from the HOT (recent) table
+            const response = await axios.get(`${url}/group/getmessages/${currentRoomName}`, { headers: { 'authorization': token } });
+            const { messages, currentUserId: serverUserId } = response.data.data;
+            currentUserId = serverUserId;
+            mainContent.innerHTML = '';
+            messages.forEach(msg => {
+                const messageElement = createMessageElement(msg);
+                mainContent.appendChild(messageElement);
+            });
+            // 2. Determine if an immediate archive load is needed
+            if (messages.length > 0) {
+                // Update cursor based on the oldest message found
+                const oldestMsg = messages[0];
+                oldestMessageTimestamp = new Date(oldestMsg.timestamp);
+                // If the hot table returned fewer messages than the limit, 
+                // it means we've reached the start of the hot table and need the archive.
+                if (messages.length < HOT_TABLE_LIMIT) {
+                    needsArchiveCheck = true;
+                }
+            } else {
+                // If the hot table is completely empty (0 messages), we definitely need to check the archive.
+                oldestMessageTimestamp = new Date(); // Reset cursor to current time
                 needsArchiveCheck = true;
             }
-        } else {
-            // If the hot table is completely empty (0 messages), we definitely need to check the archive.
-            oldestMessageTimestamp = new Date(); // Reset cursor to current time
-            needsArchiveCheck = true;
+            // Always scroll to the bottom after the hot table load
+            mainContent.scrollTop = mainContent.scrollHeight;
+
+        } catch (error) {
+            console.error('Error fetching recent messages:', error);
+            mainContent.innerHTML = '<div style="padding: 20px; text-align: center; color: red;">Error loading messages.</div>';
         }
+        // 3. Execute the archive load if needed
+        if (needsArchiveCheck && !isLoadingHistory) {
+            isLoadingHistory = true;
+            // Add loading indicator
+            const loadingIndicator = document.createElement('div');
+            loadingIndicator.id = 'loading-history';
+            loadingIndicator.textContent = 'Loading history...';
+            loadingIndicator.className = 'end-of-history';
+            mainContent.prepend(loadingIndicator);
 
-        // Always scroll to the bottom after the hot table load
-        mainContent.scrollTop = mainContent.scrollHeight; 
-
-    } catch (error) {
-        console.error('Error fetching recent messages:', error);
-        mainContent.innerHTML = '<div style="padding: 20px; text-align: center; color: red;">Error loading messages.</div>';
+            await loadArchivedMessages();
+            isLoadingHistory = false;
+        }
     }
-
-    // 3. Execute the archive load if needed
-    if (needsArchiveCheck && !isLoadingHistory) {
-        isLoadingHistory = true;
-        
-        // Add loading indicator
-        const loadingIndicator = document.createElement('div');
-        loadingIndicator.id = 'loading-history';
-        loadingIndicator.textContent = 'Loading history...';
-        loadingIndicator.className = 'end-of-history';
-        mainContent.prepend(loadingIndicator);
-        
-        await loadArchivedMessages();
-        isLoadingHistory = false;
-    }
-}
-
-
     // --- 💾 Archive Loading Logic ---
 
     // 🔥 SCROLL LISTENER (The Trigger)
@@ -613,10 +719,8 @@ async function getmessges() {
             // Add a small check to ensure there's enough content to scroll, or if it's truly empty
             // This prevents a continuous loop if no archived messages exist and the scrollHeight is still minimal.
             if (mainContent.scrollHeight > mainContent.clientHeight || mainContent.scrollHeight === mainContent.clientHeight) {
-
                 // Set flag to prevent double-loading
                 isLoadingHistory = true;
-
                 // Add loading indicator
                 if (!document.getElementById('loading-history')) {
                     const loadingIndicator = document.createElement('div');
@@ -625,29 +729,25 @@ async function getmessges() {
                     loadingIndicator.className = 'end-of-history'; // Reuse style
                     mainContent.prepend(loadingIndicator);
                 }
-
                 await loadArchivedMessages();
                 isLoadingHistory = false;
             }
         }
     });
-
     // 🔥 FUNCTION TO LOAD ARCHIVED MESSAGES
     async function loadArchivedMessages() {
         const cursor = oldestMessageTimestamp.toISOString();
-
         try {
             const response = await axios.get(
                 `${url}/group/getarchivedmessages/${currentRoomName}?before_timestamp=${cursor}`,
                 { headers: { 'authorization': token } }
             );
-
             const messages = response.data.data.messages;
+            console.log(messages)
             console.log('@@@@@@@@@@@@------------------')
             // Remove loading indicator
             const loadingIndicator = document.getElementById('loading-history');
             if (loadingIndicator) loadingIndicator.remove();
-
             if (messages.length === 0) {
                 // Display a final message if no more history exists
                 if (!document.querySelector('.end-of-history')) {
@@ -659,19 +759,16 @@ async function getmessges() {
                 }
                 return;
             }
-
             // --- Scroll Adjustment ---
             const oldScrollHeight = mainContent.scrollHeight;
-
             // 2. Render the new (older) messages to the *top* of the chat area
             messages.forEach(msg => {
                 const messageElement = createMessageElement(msg);
                 mainContent.prepend(messageElement);
             });
-
             // 3. Update the oldest message cursor
             // The server should return the messages ordered chronologically (oldest first).
-            const newOldestTimestamp = messages[0].timestamp;
+            const newOldestTimestamp = messages[messages.length - 1].timestamp;
             oldestMessageTimestamp = new Date(newOldestTimestamp);
 
             // 4. Adjust scroll position to keep the user looking at the same spot
@@ -687,28 +784,22 @@ async function getmessges() {
             }
         }
     }
-
-
-    // --- Input Logic ---
+// --- Input Logic ---
     function isPhoneNumber(input) {
         const numericInput = input.replace(/[^0-9]/g, '');
         return numericInput.length >= 7 && /^\+?[0-9\s-()]+$/.test(input);
     }
-
     emailInput.addEventListener('change', async function () {
         const input = emailInput.value.trim();
         if (!input) {
             return
         }
-
         let newRoomIdentifier;
-
         if (isPhoneNumber(input)) {
             currentChatType = 'personal';
             newRoomIdentifier = [input, userIdentifier].sort().join('-');
             document.querySelector('header h1').textContent = `Chat with ${input}`;
             document.querySelector('header p').textContent = `Personal Chat`;
-
         } else {
             currentChatType = 'group';
             newRoomIdentifier = input;
@@ -735,6 +826,7 @@ async function getmessges() {
     // --- Page Load Initialization (Modified) ---
     document.addEventListener('DOMContentLoaded', async () => {
         await loadRoomsFromDatabase();
+        messageInput.value=''
         updateSendButtonVisibility()
 
         if (joinedRooms.length > 0) {
