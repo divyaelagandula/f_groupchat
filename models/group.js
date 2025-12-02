@@ -41,7 +41,16 @@ const group=db.define('group',{
             type: DataTypes.DATE,
             allowNull: false,
             defaultValue: DataTypes.NOW,// Combined with roomName for ordering
-        }
+        },
+        isdeleted:{
+            type:DataTypes.BOOLEAN,
+            defaultValue:false
+        },
+        deletedbyusers: {
+        type: DataTypes.JSON, // Use the JSON data type
+        allowNull: true,
+        defaultValue: [],
+    }
  
 });
 

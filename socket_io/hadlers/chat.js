@@ -15,11 +15,12 @@ module.exports = (io, socket) => {
         console.log(`User ${socket.user.name} joined room: ${roomName}`);
     });
 
-    socket.on('new-message', ({ message, currentRoomName,timestamp }) => {
+    socket.on('new-message', ({ id,message, currentRoomName,timestamp }) => {
         console.log(`Received from user: ${socket.user.name}, Room: ${currentRoomName}, Message: ${message}`);
 
         // 4. INCLUDE the room name in the payload for client-side filtering
         io.to(currentRoomName).emit('new-message', {
+            id:id,
             username: socket.user.name,
             message: message,
             timestamp:timestamp,

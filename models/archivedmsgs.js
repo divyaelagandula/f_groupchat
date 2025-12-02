@@ -4,7 +4,7 @@ const db = require('../utils/dbconncetion'); // Assuming this connects to your d
 const ArchivedChat = db.define('ArchivedChat', {
     id: {
         type: DataTypes.INTEGER,
-        autoIncrement: true,
+      
         allowNull: false,
         primaryKey: true
     },
@@ -41,6 +41,16 @@ const ArchivedChat = db.define('ArchivedChat', {
         allowNull: false,
         defaultValue: DataTypes.NOW,
     },
+    isdeleted:{
+            type:DataTypes.BOOLEAN,
+            defaultValue:false
+        },
+        deletedbyusers: {
+        type: DataTypes.JSON, // Use the JSON data type
+        allowNull: true,
+        defaultValue: [],
+    }
+ 
     
     // You should also include fields for the sender (e.g., senderId) 
     // if your 'group' model has it defined implicitly or explicitly.

@@ -4,6 +4,8 @@ const middleware=require('../middileare/authentication')
 const groupcontroller=require('../controllers/groupcontroller');
 router.post('/message',middleware.verify,groupcontroller.message);
 router.get('/getmessages/:roomName',middleware.verify,groupcontroller.getmessages);
+router.delete('/delete/:messageid',middleware.verify,groupcontroller.deletemsg)
+router.post('/deleteForMe/:messageid',middleware.verify,groupcontroller.deleteforme)
 router.post('/checkingEmailExistsOrNot',middleware.verify,groupcontroller.checkingEmailExistsOrNot)
 module.exports=router;
 
@@ -18,20 +20,22 @@ router.get('/getarchivedmessages/:roomName', middleware.verify, async (req, res)
             return res.status(400).json({ success: false, message: "Missing required 'before_timestamp' query parameter." });
         }
 
-        const messages = await groupcontroller.getArchivedMessages(roomName, before_timestamp);
+        const messages = await groupcontroller.getArchivedMessages(currentUserId,roomName, before_timestamp);
 
         // Map the results to a clean format expected by the frontend
         return res.status(200).json({
             success: true,
             data: {
                 messages: messages.map(msg => ({
-                    userId: msg.user.id, // Assuming senderId is the foreign key on the model
-                    username: msg.user ? msg.user.name : 'Unknown User',
+                    id:msg.id,
+                    userId: msg['user.id'], // Assuming senderId is the foreign key on the model
+                    username: msg['user.name'],
                     message: msg.message,
                     mediaUrl: msg.mediaUrl,
                     mimeType: msg.mimeType,
                     filename: msg.filename,
-                    timestamp: msg.timestamp, // The timestamp field used as the cursor
+                    timestamp: msg.timestamp,
+                    isdeleted:msg.isdeleted // The timestamp field used as the cursor
                 })),
                 currentUserId: currentUserId
             }

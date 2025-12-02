@@ -1,7 +1,8 @@
 const {Server} = require('socket.io');
 const socketMiddleware=require('./middileware');
 const chatHandlers=require('./hadlers/chat');
-const mediaHandler=require('./hadlers/media')
+const mediaHandler=require('./hadlers/media');
+const deletemsghandler=require('./hadlers/deletemsg')
 module.exports=(server)=>{
     const io = new Server(server,
     {
@@ -17,6 +18,7 @@ module.exports=(server)=>{
     console.log('New client connected', socket.id);
     chatHandlers(io,socket);
     mediaHandler(io,socket);
+    deletemsghandler(io,socket)
 
     
 });

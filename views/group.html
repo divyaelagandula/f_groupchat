@@ -24,22 +24,51 @@
             /* Keep this to prevent scrollbars */
         }
 
-        #email {
-            padding: 10px 15px;
-            border-radius: 20px;
-            border: 1px solid #ccc;
-            width: 15%;
-            max-width: 250px;
-            margin-right: 10px;
-            font-size: 1rem;
-            line-height: 1.2;
-            background-color: white;
-            height: 40px;
-            align-self: flex-start;
-            margin-top: 10px;
-            flex-shrink: 0;
+        /* --- Styling for the Room Input and Button Container --- */
+        .room-input-area {
+            /* Use Flexbox to align the input and button horizontally */
+            display: flex;
+            padding: 10px;
+            /* Padding around the container */
+            border-bottom: 1px solid #ddd;
+            /* Separator line */
+            background-color: #f7f7f7;
+            /* Light background for the sidebar */
+            height: 30px;
         }
 
+        .room-input-area #searchbox {
+            /* Make the input take up most of the available space */
+            flex-grow: 1;
+            padding: 8px 10px;
+            margin-right: 5px;
+            /* Small gap between input and button */
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            /* Rounded corners for a modern look */
+            font-size: 14px;
+            box-sizing: border-box;
+            /* Ensures padding doesn't affect the overall width */
+        }
+
+        .room-input-area #add-room-button {
+            /* Style the Add button */
+            padding: 8px 15px;
+            background-color: #5cb85c;
+            /* WhatsApp-like green */
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background-color 0.2s ease;
+        }
+
+        .room-input-area #add-room-button:hover {
+            background-color: #4cae4c;
+            /* Darker green on hover */
+        }
 
         /* Sidebar Styles */
         #sidebar {
@@ -68,24 +97,38 @@
             border-bottom: 2px solid #075E54;
         }
 
+        /* Container for all list items */
         #room-list {
             list-style: none;
+            /* Removes bullet points */
             padding: 0;
             margin: 0;
         }
 
+        /* Individual Room List Item */
         #room-list li {
-            padding: 8px 10px;
             margin-bottom: 5px;
             cursor: pointer;
             border-radius: 5px;
-            transition: background-color 0.2s, color 0.2s;
+            transition: background-color 0.2s;
             font-size: 0.95rem;
             color: #444;
+            display: flex;
+            justify-content: space-between;
+            /* Pushes name to left, options to right */
+            align-items: center;
+            /* Vertically centers content */
+            padding: 10px;
+            position: relative;
+            /* CRITICAL: Necessary to position the absolute menu inside */
+            overflow: visible;
+            /* Allows the menu to pop out */
         }
 
+        /* Room Item States */
         #room-list li:hover {
             background-color: #E6E6E6;
+            /* Light gray on hover */
         }
 
         #room-list li.active-room {
@@ -95,6 +138,62 @@
             color: #075E54;
             border: 1px solid #075E54;
         }
+
+        /* The clickable arrow element */
+        .room-options {
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 1.1rem;
+            padding: 5px;
+            cursor: pointer;
+            line-height: 1;
+            /* Ensures vertical centering */
+            transition: color 0.1s;
+            flex-shrink: 0;
+            /* Prevents button from shrinking */
+        }
+
+        .room-options:hover {
+            color: #075E54;
+        }
+
+        /* The container for the 'Delete chat' button */
+        .room-options-menu {
+            position: absolute;
+            top: 5px;
+            /* Adjusted: Align near the arrow */
+            right: 5px;
+            /* Adjusted: Position the menu inside the list item, near the right edge */
+            width: 120px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            /* CRITICAL FIX: Ensures it layers above everything else */
+            display: none;
+        }
+
+        /* Style for the 'Delete chat' button inside the menu */
+        .room-options-menu button {
+            background: none;
+            border: none;
+            width: 100%;
+            padding: 8px 10px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #d93025;
+            /* Red text for delete action */
+        }
+
+        .room-options-menu button:hover {
+            background-color: #fcebeb;
+            /* Light red background on hover */
+            font-weight: bold;
+        }
+
 
         /* Main Chat Container */
         #main {
@@ -208,9 +307,11 @@
             color: #128C7E;
             transform: scale(1.05);
         }
+
         .send-button:active {
             transform: scale(0.95);
         }
+
         .media-share-button {
             background: none;
             border: none;
@@ -225,13 +326,16 @@
             margin-right: 5px;
             /* Add a small gap between the media button and input */
         }
+
         .media-share-button:hover {
             color: #128C7E;
             transform: scale(1.05);
         }
+
         .media-share-button:active {
             transform: scale(0.95);
         }
+
         #loading-history,
         .end-of-history {
             text-align: center;
@@ -240,72 +344,193 @@
             font-size: 0.9rem;
             font-weight: 500;
         }
-/* --- Updated Suggestion Box CSS --- */
-#suggestion-box {
-    position: absolute;
-    /* Use flexbox for a horizontal row */
-    display: flex !important; /* Force display flex when shown by JS */
-    flex-direction: row;
-    flex-wrap: nowrap; /* CRITICAL: Prevents suggestions from wrapping to the next line */
-    bottom: 60px; /* Slightly adjusted position */
-    left: 8px;
-    right: 8px;
-    
-    background-color: transparent; /* Make background transparent */
-    border: none; /* Remove outer border */
-    box-shadow: none; /* Remove box shadow from the container */ 
-    /* Allow horizontal scrolling */
-    overflow-x: auto; 
-    overflow-y: hidden;
-    z-index: 20;
-    padding: 5px 0; /* Minimal vertical padding */
-    gap: 8px; /* Space between the suggestion pills */
-    
-    /* Ensure it remains hidden by default until JS shows it */
-    display: none; 
-    /* The "display: flex !important;" above will take effect when JS sets style.display = 'block' */
+
+        /* --- Updated Suggestion Box CSS --- */
+        #suggestion-box {
+            position: absolute;
+            /* Use flexbox for a horizontal row */
+            display: flex !important;
+            /* Force display flex when shown by JS */
+            flex-direction: row;
+            flex-wrap: nowrap;
+            /* CRITICAL: Prevents suggestions from wrapping to the next line */
+            bottom: 60px;
+            /* Slightly adjusted position */
+            left: 8px;
+            right: 8px;
+
+            background-color: transparent;
+            /* Make background transparent */
+            border: none;
+            /* Remove outer border */
+            box-shadow: none;
+            /* Remove box shadow from the container */
+            /* Allow horizontal scrolling */
+            overflow-x: auto;
+            overflow-y: hidden;
+            z-index: 20;
+            padding: 5px 0;
+            /* Minimal vertical padding */
+            gap: 8px;
+            /* Space between the suggestion pills */
+
+            /* Ensure it remains hidden by default until JS shows it */
+            display: none;
+            /* The "display: flex !important;" above will take effect when JS sets style.display = 'block' */
+        }
+
+        /* --- Updated Suggestion Item CSS (Pill/Button Style) --- */
+        .suggestion-item {
+            /* Style to look like a quick-reply button */
+            padding: 5px 12px;
+            cursor: pointer;
+            border: 1px solid #128C7E;
+            /* WhatsApp-like green border */
+            border-radius: 18px;
+            /* Pill shape */
+            font-size: 0.9rem;
+
+            background-color: #DCF8C6;
+            /* Light green background */
+            color: #075E54;
+            /* Dark green text */
+
+            /* Flexbox properties to ensure it behaves well in the row */
+            white-space: nowrap;
+            /* Prevents text from breaking within the button */
+            flex-shrink: 0;
+            /* CRITICAL: Prevents the button from shrinking when the row is full */
+            text-align: center;
+
+            /* Resetting unnecessary previous styles */
+            border-bottom: none;
+        }
+
+        .suggestion-item:hover {
+            background-color: #075E54;
+            color: #DCF8C6;
+        }
+
+        /* --- Logout Button Styling --- */
+        #logout-button {
+            width: 95%;
+            /* Adjust width to fit padding */
+            padding: 10px 15px;
+            margin: 10px auto 0;
+            /* Center it horizontally with top margin */
+            display: block;
+            background-color: #DCF8C6;
+            /* Light green */
+            color: #075E54;
+            /* Dark green text */
+            border: 1px solid #075E54;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        #logout-button:hover {
+            background-color: #075E54;
+            /* Darker green on hover */
+            color: white;
+        }
+        /* --- Options Menu Container --- */
+.message {
+    position: relative; /* Essential for positioning the options menu relative to the message bubble */
 }
-/* --- Updated Suggestion Item CSS (Pill/Button Style) --- */
-.suggestion-item {
-    /* Style to look like a quick-reply button */
-    padding: 5px 12px;
+
+.message-options {
+    /* The down arrow button (&#9660;) */
     cursor: pointer;
-    border: 1px solid #128C7E; /* WhatsApp-like green border */
-    border-radius: 18px; /* Pill shape */
-    font-size: 0.9rem;
-    
-    background-color: #DCF8C6; /* Light green background */
-    color: #075E54; /* Dark green text */
-    
-    /* Flexbox properties to ensure it behaves well in the row */
-    white-space: nowrap; /* Prevents text from breaking within the button */
-    flex-shrink: 0; /* CRITICAL: Prevents the button from shrinking when the row is full */
-    text-align: center;
-    
-    /* Resetting unnecessary previous styles */
-    border-bottom: none; 
+    font-size: 10px;
+    padding: 2px 5px;
+    color: #888;
+    display: inline-block;
+    position: absolute;
+    top: 5px; /* Adjust vertical position */
+    right: 5px; /* Adjust horizontal position for all messages */
 }
-.suggestion-item:hover {
-    background-color: #075E54;
-    color: #DCF8C6;
+
+.self-message .message-options {
+    /* Move the arrow to the left for self-messages to keep it inside the bubble */
+    left: 5px; 
+    right: auto;
+}
+
+.options-menu {
+    /* General look and position of the dropdown menu */
+    position: absolute;
+    z-index: 100;
+    min-width: 150px;
+    background-color: white;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); /* Soft shadow */
+    overflow: hidden; /* Ensures buttons don't leak out */
+    padding: 5px 0; /* Vertical padding */
+    
+    /* Position the menu for other messages (e.g., right-aligned) */
+    top: 25px; 
+    right: 0; 
+}
+
+.self-message .options-menu {
+    /* Position the menu for self-messages (e.g., left-aligned) */
+    right: auto; 
+    left: 0;
+}
+
+/* --- Buttons inside the Menu --- */
+.options-menu button {
+    display: block;
+    width: 100%;
+    padding: 8px 15px;
+    text-align: left;
+    font-size: 14px;
+    color: #333;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.options-menu button:hover {
+    background-color: #f0f0f0; /* Subtle hover effect */
+}
+
+/* Styling the 'Delete for Everyone' button to stand out */
+.options-menu .delete-for-everyone {
+    color: #d9534f; /* A common red color for destructive actions */
+}
+
+.options-menu .delete-for-everyone:hover {
+    background-color: #f9eaea; /* Lighter red background on hover */
 }
     </style>
 </head>
+
 <body>
-    <input type="email" id="email" placeholder="enter email for personal chat">
+    <div class="room-input-area">
+        <input type="text" id="searchbox" placeholder="enter phonenumber or groupname">
+        <button id="add-room-button">Add</button>
+    </div>
     <div id="sidebar">
+        <button id="logout-button">Logout</button>
         <h2>Rooms</h2>
         <ul id="room-list">
         </ul>
+
     </div>
     <div id="main">
         <header>
-            <h1>Divya</h1>
+            <h1>New Chat </h1>
             <p>online</p>
         </header>
         <main>
         </main>
-        <div id="suggestion-box" >
+        <div id="suggestion-box">
         </div>
 
         <footer class="chat-input-area">
@@ -338,21 +563,29 @@
     let currentChatType = null; // 'personal' or 'group'
     let currentRoomName = '';
     let joinedRooms = []; // Array to keep track of all joined rooms
-  
+
     let oldestMessageTimestamp = new Date();
     let isLoadingHistory = false; // Flag to prevent multiple concurrent archive loads
     const messageInput = document.querySelector('.message-input');
     const sendButton = document.querySelector('.send-button');
     const mainContent = document.querySelector('main');
     const roomList = document.getElementById('room-list');
-    const emailInput = document.getElementById('email');
+    const roomInput = document.getElementById('searchbox');
+    const addRoomButton = document.getElementById('add-room-button');
     const mediaButton = document.getElementById('open-media-selector')
     const media_file_input = document.getElementById('media-file-input')
     const fileDisplay = document.getElementById('selected-file-display')
+    const suggestionBox = document.getElementById('suggestion-box');
+
     mediaButton.addEventListener('click', () => {
         media_file_input.click()
     })
     let selectedFile = null
+    suggestionBox.textContent = ''
+    let suggestionTimeout;
+
+    // --- Media/Input Logic ---
+
     function updateSendButtonVisibility() {
         const hasText = messageInput.value.trim().length > 0;
         const hasFile = selectedFile !== null;
@@ -375,23 +608,17 @@
         updateSendButtonVisibility()
     });
 
-    // --- New Global Variables ---
-    const suggestionBox = document.getElementById('suggestion-box');
-    suggestionBox.textContent=''
-    let suggestionTimeout;
+    // --- Suggestion Logic (Unchanged) ---
 
-    // --- Function to Fetch and Render Suggestions ---
     async function fetchAndRenderSuggestions(text) {
-        if (text.length < 2) { // Only suggest after 2 characters
+        if (text.length < 2) {
             suggestionBox.style.display = 'none';
             return;
         }
 
         try {
-            // 🚀 SERVER CALL: Replace with your actual endpoint
             const response = await axios.get(`${url}/suggest?query=${text}`);
             const suggestions = response.data.suggestions || [];
-            console.log(suggestions)
             renderSuggestions(suggestions);
 
         } catch (error) {
@@ -416,29 +643,25 @@
                 const lastSpaceIndex = fullText.lastIndexOf(' ');
 
                 let newText;
-                let insertedWord = suggestion; // Store the word to query later
+                let insertedWord = suggestion;
 
                 if (lastSpaceIndex === -1) {
-                    // Case 1: Only one word is present
                     newText = suggestion + ' ';
                 } else {
-                    // Case 2: Replace the partial word after the last space
                     const prefix = fullText.substring(0, lastSpaceIndex + 1);
                     newText = prefix + suggestion + ' ';
                 }
 
-                messageInput.value = newText; // Apply the corrected text
+                messageInput.value = newText;
 
-                suggestionBox.style.display = 'none'; // HIDE IMMEDIATELY
+                suggestionBox.style.display = 'none';
                 messageInput.focus();
-                
-                // 🎯 CORRECTION: Clear any existing debounce and set a new one
-                // to fetch suggestions for the newly inserted complete word.
+
                 clearTimeout(suggestionTimeout);
                 suggestionTimeout = setTimeout(() => {
-                    fetchAndRenderSuggestions(insertedWord); // Query the clean word
-                }, 50); // Small delay for clean execution
-                
+                    fetchAndRenderSuggestions(insertedWord);
+                }, 50);
+
                 updateSendButtonVisibility();
             });
 
@@ -452,7 +675,7 @@
         clearTimeout(suggestionTimeout);
         const fullText = messageInput.value;
         const currentTextTrimmed = fullText.trim();
-        // 1. Handle Empty Input
+
         if (currentTextTrimmed.length === 0) {
             suggestionBox.style.display = 'none';
             return;
@@ -463,18 +686,16 @@
             queryWord = words[words.length - 1];
         }
 
-        // 3. Set the Debounce  suggestionBox.style.display = 'none';
         suggestionTimeout = setTimeout(() => {
             if (queryWord && queryWord.length >= 2) {
-                  suggestionBox.style.display = 'block'
-                // If text is long enough and the user paused typing, call the API
+                suggestionBox.style.display = 'block'
                 fetchAndRenderSuggestions(queryWord);
             } else {
                 suggestionBox.style.display = 'none';
             }
-        }, 200); // 200ms debounce
+        }, 200);
     });
-    // Enable/disable send button based on text input
+
     sendButton.addEventListener('click', sendMessage);
     messageInput.addEventListener('keypress', function (e) {
         if (e.key === 'Enter') {
@@ -483,68 +704,70 @@
         }
     });
 
-    // --- Message Sending Logic ---
-    async function sendMessage() {
-        const message = messageInput.value.trim();
-        let uploadInProgress = false;
-       clearTimeout(suggestionTimeout); 
-        suggestionBox.style.display = 'none';
-          suggestionBox.textContent=''
-        // --- A. Handle File Upload ---
-        if (selectedFile) {
-            uploadInProgress = true;
-            fileDisplay.textContent = 'Uploading...';
+// --- Message Sending Logic ---
+async function sendMessage() {
+    const message = messageInput.value.trim();
+    let uploadInProgress = false;
+ // Use innerHTML for clearing suggestions consistently
 
-            const formData = new FormData();
-            formData.append('mediaFile', selectedFile);
+    // --- A. Handle File Upload ---
+    if (selectedFile) {
+        uploadInProgress = true;
+        fileDisplay.textContent = 'Uploading...';
 
-            try {
-                console.log(`Starting upload of ${selectedFile.name}...`);
-                const response = await axios.post(`${url}/media/uploadmedia`, formData, {
-                    headers: { 'Content-Type': 'multipart/form-data', 'authorization': token }
-                });
+        const formData = new FormData();
+        formData.append('mediaFile', selectedFile);
 
-                fileDisplay.textContent = '✅ Upload Complete';
-                currentUserId = response.data.userId
-                socket.emit('media', { s3url: response.data.fileurl, file: response.data.file, currentRoomName: currentRoomName })
-           messageInput.value = '';
-                suggestionBox.style.display = 'none'; 
-              
+        try {
+            const response = await axios.post(`${url}/media/uploadmedia`, formData, {
+                headers: { 'Content-Type': 'multipart/form-data', 'authorization': token }
+            });
+
+            fileDisplay.textContent = '✅ Upload Complete';
+            currentUserId = response.data.userId;
+            socket.emit('media', { s3url: response.data.fileurl, file: response.data.file, currentRoomName: currentRoomName });
+
+            messageInput.value = '';
+            clearTimeout(suggestionTimeout);
+            suggestionBox.style.display = 'none';  // Hide suggestions after send
+            suggestionBox.innerHTML = '';          // Clear suggestion box content
+            updateSendButtonVisibility();
+
+        } catch (error) {
+            console.error('Upload Failed:', error);
+            fileDisplay.textContent = '❌ Upload Failed!';
+        } finally {
+            setTimeout(() => {
+                selectedFile = null;
                 updateSendButtonVisibility();
-
-            } catch (error) {
-                console.error('Upload Failed:', error);
-                fileDisplay.textContent = '❌ Upload Failed!';
-            } finally {
-
-                setTimeout(() => {
-                    selectedFile = null
-                    updateSendButtonVisibility()
-                    media_file_input.value = ''; // Clears the file input
-                    fileDisplay.textContent = 'No file selected';
-                }, 2000);
-            }
-        }
-
-        // --- B. Handle Text Message ---
-        if (message.length > 0 && currentRoomName && !uploadInProgress) {
-            axios.post(`${url}/group/message`, { message: message, roomName: currentRoomName }, { headers: { 'authorization': token } })
-                .then(function (response) {
-                   messageInput.value = '';
-                   console.log('llll')
-                    suggestionBox.style.display = 'none';
-                    updateSendButtonVisibility()
-                    currentUserId = response.data.data.userId;
-                    timestamp = response.data.data.timestamp
-                    socket.emit('new-message', { message, currentRoomName: currentRoomName, timestamp: timestamp });
-                    
-            
-                })
-                .catch(function (error) {
-                    console.error('Error sending message via HTTP:', error);
-                });
+                media_file_input.value = '';
+                fileDisplay.textContent = 'No file selected';
+            }, 2000);
         }
     }
+
+    // --- B. Handle Text Message ---
+    if (message.length > 0 && currentRoomName && !uploadInProgress) {
+        axios.post(`${url}/group/message`, { message: message, roomName: currentRoomName }, { headers: { 'authorization': token } })
+            .then(function (response) {
+                messageInput.value = '';
+                updateSendButtonVisibility();
+                currentUserId = response.data.data.userId;
+                let timestamp = response.data.data.timestamp;
+                let messageid = response.data.data.id;
+                socket.emit('new-message', { id: messageid, message, currentRoomName: currentRoomName, timestamp: timestamp });
+                clearTimeout(suggestionTimeout);
+                suggestionBox.style.display = 'none';  // Hide suggestion box on text send
+                suggestionBox.innerHTML = '';          // Clear suggestion box content on text send
+            })
+            .catch(function (error) {
+                console.error('Error sending message via HTTP:', error);
+            });
+    }
+}
+
+
+    // --- Room/Sidebar Logic (Unchanged) ---
     function saveToDatabase(rooms) {
         const payload = { rooms: rooms };
         axios.post(`${url}/user/saverooms`, payload, {
@@ -558,7 +781,6 @@
             const response = await axios.get(`${url}/user/getrooms`, {
                 headers: { 'authorization': token }
             });
-            // Fallback to empty array if rooms property is missing
             joinedRooms = response.data.rooms || [];
         } catch (error) {
             console.error('Error loading rooms from database. Falling back to empty list:', error);
@@ -569,24 +791,114 @@
         roomList.innerHTML = '';
         joinedRooms.forEach(roomName => {
             const listItem = document.createElement('li');
-            listItem.textContent = roomName;
+            // Inside the forEach loop of joinedRooms:
+            listItem.innerHTML = `${roomName} 
+     <div class="room-options" onclick="toggleRoomOptionsMenu(event, '${roomName}')" title="Options">
+                    &#9660; </div>
+                <div id="room-options-menu-${roomName}"  style='display:none'   class="room-options-menu">
+                    <button onclick="deleteRoom('${roomName}')">Delete</button>
+                </div>`
             listItem.setAttribute('data-room', roomName);
 
             if (roomName === currentRoomName) {
                 listItem.classList.add('active-room');
             }
 
-            listItem.addEventListener('click', async () => {
+            listItem.addEventListener('click', async (event) => {
+                console.log('where user is clicking in li element', event.target.className)
+                if (event.target.closest('.room-options') || event.target.closest('.room-options-menu')) {
+        return // Block the room switch
+    }
                 if (roomName !== currentRoomName) {
-                    messageInput.value=''
-                    suggestionBox.textContent=''
+                    messageInput.value = ''
+                    suggestionBox.textContent = ''
                     await switchRoom(roomName);
+
                 }
             });
 
             roomList.appendChild(listItem);
         });
     }
+    async function deleteRoom(roomname){
+        try{
+            const li=document.querySelector(`#room-list li[data-room="${roomname}"]`);
+            li.remove()
+                await axios.delete(`${url}/user/deleteRoom/${roomname}`, {
+                headers: { 'authorization': token }
+            });
+          // After deletion, manually remove the room from the joinedRooms array 
+        // to prevent it from being re-rendered by renderRoomList() if loadRoomsFromDatabase() 
+        // hasn't run yet, and update the array for the next search/render.
+        joinedRooms = joinedRooms.filter(room => room !== roomname);
+        
+        renderRoomList();
+        
+        // Prevent room switch if the deleted room was the active one
+        if (roomname === currentRoomName) {
+            currentRoomName = ''; 
+            document.querySelector('header h1').textContent = `Chat: Select a Room`;
+            // You may need more logic here to clear the chat screen
+        }
+
+        }
+        catch(err){
+            console.log(err)
+        }
+
+    }
+    function toggleRoomOptionsMenu(event, roomName) {
+        console.log(event.target.className)
+        event.stopPropagation();
+        console.log('excuting', roomName)
+        document.querySelectorAll('.room-options-menu').forEach(menu => {
+            menu.style.display = 'none';
+        });
+        const deletechatelement = document.getElementById(`room-options-menu-${roomName}`)
+
+        if (deletechatelement.style.display == 'block') {
+            deletechatelement.style.display = 'none'
+        }
+        else {
+            deletechatelement.style.display = 'block'
+        }
+    }
+    document.addEventListener('click', (event) => {
+        console.log('click happends')
+        if (event.target.className !== 'room-options' && event.target.className !== 'room-options-menu') {
+            console.log('kk')
+            document.querySelectorAll('.room-options-menu').forEach(menu => {
+                menu.style.display = 'none';
+            });
+        }
+
+    })
+    roomInput.addEventListener('keyup', (event) => {
+        const searchText = event.target.value.trim().toLowerCase();
+
+        // Loop through all joined room names to check for a match
+        for (const roomname of joinedRooms) {
+            // Get the actual list item element in the DOM
+            const roomlistelement = document.querySelector(`#room-list li[data-room="${roomname}"]`);
+
+            // Safety check: ensure the element exists
+            if (roomlistelement) {
+                // If the roomname includes the search text (case-insensitive)
+                if (roomname.toLowerCase().includes(searchText)) {
+                    roomlistelement.style.display = 'block'; // Show the matching room
+                } else {
+                    roomlistelement.style.display = 'none'; // Hide non-matching rooms
+                }
+            }
+        }
+
+        // If the search text is completely empty, ensure all rooms are visible
+        if (searchText.length === 0) {
+            document.querySelectorAll('#room-list li').forEach(li => {
+                li.style.display = 'block';
+            });
+        }
+    });
     async function switchRoom(newRoomName) {
         const oldActive = document.querySelector('.active-room');
         if (oldActive) {
@@ -603,18 +915,43 @@
             newActive.classList.add('active-room');
         }
     }
+
+    // --- Message Rendering and Deletion Logic (Updated) ---
+
     // Helper function to create a message element (for both text and media)
     function createMessageElement(data) {
+        console.log(data.id)
         const messageElement = document.createElement('div');
         const messageClass = (data.userId === currentUserId) ? 'message self-message' : 'message other-message';
         messageElement.className = messageClass;
+        let isSelf = data.userId === currentUserId
+
+        // 🎯 IMPORTANT: Ensure data.id is used here for the delete function to work
+        messageElement.setAttribute('data-message-id', data.id);
 
         const dateObject = new Date(data.timestamp);
         const readableTime = dateObject.toLocaleTimeString('en-US', { hour: 'numeric', minute: 'numeric', hour12: true });
         let contentHtml = '';
+        if(data.isdeleted==true){
+            const icon = `<span class="text-gray-500 mr-1" style="font-size: 1.1em;">🚫</span>`; // 🚫 is the NO ENTRY symbol
+            if(isSelf){
+                 let insidecontent=`<p class="italic text-gray-500">${icon}You deleted this message</p>`
+                messageElement.innerHTML=`${insidecontent}
+                <span style="display: block; font-size: 0.75rem; color: #aaa; margin-top: 5px;">${readableTime}</span> `;
+                return messageElement
+            }
+            else{
+                let insidecontent=`<p class="italic text-gray-500">${icon}This message was deleted</p>`
+                messageElement.innerHTML=`${insidecontent}
+                <span style="display: block; font-size: 0.75rem; color: #aaa; margin-top: 5px;">${readableTime}</span> `;
+                return messageElement
+            }
+                
+        }
         if (data.message) {
             contentHtml = `<p>${data.username}: ${data.message}</p>`;
         } else if (data.mediaUrl) {
+            // ... (Media content generation remains the same) ...
             if (data.mimeType && data.mimeType.startsWith('image/')) {
                 contentHtml = `
                     <p class="font-bold text-sm text-indigo-600">${data.username}</p>
@@ -638,18 +975,135 @@
                 `;
             }
         }
+        let optionsHtml = '';
+        if (isSelf) {
+            // Only include options for messages sent by the current user
+            optionsHtml = `
+                <div class="message-options" onclick="toggleOptionsMenu(event, '${data.id}')" title="Options">
+                    &#9660; </div>
+                <div id="options-menu-${data.id}"  style='display:none'   class="options-menu">
+                    <button class="delete-for-everyone" onclick="deleteMessage('${data.id}','${data.timestamp}','everyone')">Delete for evryone</button>
+                    <button class="delete-for-me" onclick="deleteMessage('${data.id}','${data.timestamp}','me')">Delete for Me</button>
+                    </div>
+            `;
+        }
         messageElement.innerHTML = `
             ${contentHtml}
             <span style="display: block; font-size: 0.75rem; color: #aaa; margin-top: 5px;">${readableTime}</span>
-        `;
+            ${optionsHtml}
+            `;
 
         return messageElement;
     }
+
+    // 🎯 FIX 1: Corrected Toggle function
+    window.toggleOptionsMenu = function (event, messageId) {
+        event.stopPropagation();
+        const menu = document.getElementById(`options-menu-${messageId}`);
+
+        // Close all other menus first
+        document.querySelectorAll('.options-menu').forEach(m => {
+            if (m.id !== `options-menu-${messageId}`) {
+                m.style.display = 'none';
+            }
+        });
+
+        // Correctly toggle the display property
+        if (menu.style.display === 'none' || menu.style.display === '') {
+            menu.style.display = 'block';
+        } else {
+            menu.style.display = 'none';
+        }
+    }
+
+    // 🎯 FIX 2: Added Delete Message function (called by the button)
+    window.deleteMessage = async function (messageid,timestamp,action) {
+        console.log('kkkkkk',messageid)
+        const confirmDelete = confirm("Are you sure you want to delete this message?");
+        if (!confirmDelete) return;
+
+        // Hide the menu immediately
+        const menu = document.getElementById(`options-menu-${messageid}`);
+        if (menu) menu.style.display = 'none';
+        if(action==='everyone'){
+            try {
+            await axios.delete(`${url}/group/delete/${messageid}`, {
+                headers: { 'authorization': token }
+            });
+
+            // Remove the message element from the DOM
+            const dateObject1 = new Date(timestamp);
+        const readableTime1 = dateObject1.toLocaleTimeString('en-US', { hour: 'numeric', minute: 'numeric', hour12: true });
+            const messageElement = document.querySelector(`[data-message-id="${messageid}"]`);
+            if (messageElement) {
+                const icon = `<span class="text-gray-500 mr-1" style="font-size: 1.1em;">🚫</span>`;
+                let insidecontent=`<p class="italic text-gray-500">${icon}You deleted this message</p>`
+                messageElement.innerHTML=`${insidecontent}
+                <span style="display: block; font-size: 0.75rem; color: #aaa; margin-top: 5px;">${readableTime1}</span>
+
+                `;
+                messageElement.querySelector('.message-options')?.remove();
+            }
+            //this is for romveing the client side msg in dom
+            socket.emit('message-deleted', { messageId:messageid,timestamp:timestamp,currentRoomName: currentRoomName });
+
+        } catch (error) {
+            console.error('Error deleting message:', error);
+            alert('Failed to delete message. Check console for details.');
+        }
+
+
+        }
+        else if (action === 'me') {
+        try {
+            console.log('excuting me options')
+            // 1. Call the new dedicated API endpoint for 'Delete for Me'
+            await axios.post(`${url}/group/deleteForMe/${messageid}`, {}, {
+                headers: { 'authorization': token }
+            });
+
+            // 2. Remove the message element from the DOM
+            const messageElement = document.querySelector(`[data-message-id="${messageid}"]`);
+            if (messageElement) {
+                messageElement.remove(); // Remove the element entirely for the current user
+            }
+
+        } catch (error) {
+            console.error('Error deleting message for me:', error);
+            alert('Failed to delete message for me. Check console for details.');
+        }
+        
+    }
+}
+    socket.on('message-deleted', (data) => {
+        console.log('excuting client side')
+        const messageElement1 = document.querySelector(`[data-message-id="${data.messageId}"]`);
+        const dateObject2 = new Date(data.timestamp);
+        const readableTime2 = dateObject2.toLocaleTimeString('en-US', { hour: 'numeric', minute: 'numeric', hour12: true });
+        if (messageElement1) {
+              const icon = `<span class="text-gray-500 mr-1" style="font-size: 1.1em;">🚫</span>`;
+        let insidecontent=`<p class="italic text-gray-500">${icon}This message was deleted</p>`
+            messageElement1.innerHTML=`${insidecontent}
+            <span style="display: block; font-size: 0.75rem; color: #aaa; margin-top: 5px;">${readableTime2}</span>
+
+                `;
+        }
+    })
+
+    // 🎯 FIX 3: Added global click listener to close menus on outside click
+    document.addEventListener('click', function (event) {
+        if (!event.target.closest('.message-options') && !event.target.closest('.options-menu')) {
+            document.querySelectorAll('.options-menu').forEach(menu => {
+                menu.style.display = 'none';
+            });
+        }
+    });
+
     // Renders one message and scrolls to bottom (for new messages)
     function appendNewMessage(data) {
         if (data.currentRoomName && data.currentRoomName !== currentRoomName) {
             return;
-    }
+        }
         const messageElement = createMessageElement(data);
         mainContent.appendChild(messageElement);
         mainContent.scrollTop = mainContent.scrollHeight;
@@ -661,11 +1115,9 @@
             mainContent.innerHTML = '<div style="padding: 20px; text-align: center; color: gray;">Start a new chat or select a room from the left.</div>';
             return;
         }
-        // Flag to track if we need to load archives immediately after hot load
         let needsArchiveCheck = false;
-        const HOT_TABLE_LIMIT = 6; // <--- Set this to match your server's message limit
+        const HOT_TABLE_LIMIT = 6;
         try {
-            // 1. Fetch messages from the HOT (recent) table
             const response = await axios.get(`${url}/group/getmessages/${currentRoomName}`, { headers: { 'authorization': token } });
             const { messages, currentUserId: serverUserId } = response.data.data;
             currentUserId = serverUserId;
@@ -674,32 +1126,24 @@
                 const messageElement = createMessageElement(msg);
                 mainContent.appendChild(messageElement);
             });
-            // 2. Determine if an immediate archive load is needed
             if (messages.length > 0) {
-                // Update cursor based on the oldest message found
                 const oldestMsg = messages[0];
                 oldestMessageTimestamp = new Date(oldestMsg.timestamp);
-                // If the hot table returned fewer messages than the limit, 
-                // it means we've reached the start of the hot table and need the archive.
                 if (messages.length < HOT_TABLE_LIMIT) {
                     needsArchiveCheck = true;
                 }
             } else {
-                // If the hot table is completely empty (0 messages), we definitely need to check the archive.
-                oldestMessageTimestamp = new Date(); // Reset cursor to current time
+                oldestMessageTimestamp = new Date();
                 needsArchiveCheck = true;
             }
-            // Always scroll to the bottom after the hot table load
             mainContent.scrollTop = mainContent.scrollHeight;
 
         } catch (error) {
             console.error('Error fetching recent messages:', error);
             mainContent.innerHTML = '<div style="padding: 20px; text-align: center; color: red;">Error loading messages.</div>';
         }
-        // 3. Execute the archive load if needed
         if (needsArchiveCheck && !isLoadingHistory) {
             isLoadingHistory = true;
-            // Add loading indicator
             const loadingIndicator = document.createElement('div');
             loadingIndicator.id = 'loading-history';
             loadingIndicator.textContent = 'Loading history...';
@@ -714,19 +1158,14 @@
 
     // 🔥 SCROLL LISTENER (The Trigger)
     mainContent.addEventListener('scroll', async function () {
-        // Only run if the user is at the very top AND we aren't already loading history
         if (mainContent.scrollTop === 0 && currentRoomName && !isLoadingHistory) {
-            // Add a small check to ensure there's enough content to scroll, or if it's truly empty
-            // This prevents a continuous loop if no archived messages exist and the scrollHeight is still minimal.
             if (mainContent.scrollHeight > mainContent.clientHeight || mainContent.scrollHeight === mainContent.clientHeight) {
-                // Set flag to prevent double-loading
                 isLoadingHistory = true;
-                // Add loading indicator
                 if (!document.getElementById('loading-history')) {
                     const loadingIndicator = document.createElement('div');
                     loadingIndicator.id = 'loading-history';
                     loadingIndicator.textContent = 'Loading history...';
-                    loadingIndicator.className = 'end-of-history'; // Reuse style
+                    loadingIndicator.className = 'end-of-history';
                     mainContent.prepend(loadingIndicator);
                 }
                 await loadArchivedMessages();
@@ -734,6 +1173,9 @@
             }
         }
     });
+
+
+
     // 🔥 FUNCTION TO LOAD ARCHIVED MESSAGES
     async function loadArchivedMessages() {
         const cursor = oldestMessageTimestamp.toISOString();
@@ -784,16 +1226,20 @@
             }
         }
     }
-// --- Input Logic ---
+    // --- Input Logic ---
     function isPhoneNumber(input) {
         const numericInput = input.replace(/[^0-9]/g, '');
         return numericInput.length >= 7 && /^\+?[0-9\s-()]+$/.test(input);
     }
-    emailInput.addEventListener('change', async function () {
-        const input = emailInput.value.trim();
+    // --- New Button Logic ---
+    // --- New Button Logic ---
+    addRoomButton.addEventListener('click', async function () {
+        const input = roomInput.value.trim();
         if (!input) {
-            return
+            alert('Please enter a phone number or group name.');
+            return;
         }
+
         let newRoomIdentifier;
         if (isPhoneNumber(input)) {
             currentChatType = 'personal';
@@ -810,46 +1256,71 @@
         currentRoomName = newRoomIdentifier;
         oldestMessageTimestamp = new Date(); // Reset cursor for new room
 
-        // Add room to list and save persistence
-        if (!joinedRooms.includes(currentRoomName)) {
-            joinedRooms.push(currentRoomName);
-            saveToDatabase(joinedRooms);
+        // 🎯 NEW CHECK ADDED HERE 🎯
+        if (joinedRooms.includes(currentRoomName)) {
+            alert(`The room "${currentRoomName}" already exists in your chat list. Switching to it now.`);
+            // You still need to switch the room and render the list
+            socket.emit('join-room', currentRoomName);
+            renderRoomList();
+            await getmessges();
+            roomInput.value = ''; // Clear input after switch
+            return; // Stop the function here
         }
+        // 🎯 END OF NEW CHECK 🎯
+
+        // If we reach here, the room is genuinely new:
+        joinedRooms.push(currentRoomName);
+        saveToDatabase(joinedRooms);
 
         socket.emit('join-room', currentRoomName);
         renderRoomList();
         await getmessges();
-        alert(`User joined the room ${currentRoomName}`);
-        emailInput.value = ''; // Clear input after joining
+        alert(`User joined the new room "${currentRoomName}"!`);
+        roomInput.value = ''; // Clear input after joining
     });
+    let initialRoomToJoin = null;
 
-    // --- Page Load Initialization (Modified) ---
-    document.addEventListener('DOMContentLoaded', async () => {
-        await loadRoomsFromDatabase();
-        messageInput.value=''
-        updateSendButtonVisibility()
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadRoomsFromDatabase();
+    messageInput.value = ''
+    roomInput.value = ''
+    updateSendButtonVisibility()
 
-        if (joinedRooms.length > 0) {
-            const initialRoom = joinedRooms[0];
-            currentRoomName = initialRoom;
-            oldestMessageTimestamp = new Date(); // Initialize cursor
+    if (joinedRooms.length > 0) {
+        initialRoomToJoin = joinedRooms[0];
+        currentRoomName = initialRoomToJoin;
+        oldestMessageTimestamp = new Date(); // Initialize cursor
+        renderRoomList();
 
-            renderRoomList();
-            socket.emit('join-room', currentRoomName);
-            await getmessges(); // Initial load sets the oldestMessageTimestamp
+        // ❌ REMOVE the immediate socket.emit('join-room', currentRoomName); here.
+        // It will be handled below after the socket connects.
+    }
+    // ...
+});
 
-            document.querySelector('header h1').textContent = `Chat: ${currentRoomName}`;
-            document.querySelector('header p').textContent = `Now Viewing`;
-        } else {
-            document.querySelector('header h1').textContent = `Start a Chat!`;
-            document.querySelector('header p').textContent = `Enter a name or phone number above.`;
-            mainContent.innerHTML = '<div style="padding: 20px; text-align: center; color: gray;">Welcome! Enter a group name or user phone number/ID to begin chatting.</div>';
+// --- Socket Event Listeners ---
+socket.on('connect', async () => {
+    console.log('Socket successfully connected and ready.');
+    if (initialRoomToJoin) {
+        // Emit the join event only AFTER a successful connection
+        socket.emit('join-room', initialRoomToJoin);
+
+        // Also, fetch messages AFTER the room name is set and the join is emitted
+        // (This might already be happening via getmessges() below, but ensure consistency)
+        await getmessges(); 
+        
+        // Final UI updates
+        document.querySelector('header h1').textContent = `Chat: ${initialRoomToJoin}`;
+        document.querySelector('header p').textContent = `Now Viewing`;
+        const newActive = document.querySelector(`#room-list li[data-room="${initialRoomToJoin}"]`);
+        if (newActive) {
+            newActive.classList.add('active-room');
         }
-    });
-
-    // --- WebSocket Listeners ---
+    }
+})
     socket.on('new-message', async function (object) {
         try {
+            console.log(currentRoomName)
             if (object.currentRoomName === currentRoomName) {
                 appendNewMessage(object);
             }
@@ -866,6 +1337,26 @@
             console.error('Error parsing WebSocket message:', e);
         }
     });
+    // ... (after all the existing code/functions)
+
+    // --- Logout Logic ---
+    const logoutButton = document.getElementById('logout-button');
+
+    if (logoutButton) {
+        logoutButton.addEventListener('click', () => {
+            // 1. Clear session data
+            localStorage.removeItem('token');
+            localStorage.removeItem('phonenumber');
+
+            // 2. Disconnect socket
+            if (socket) {
+                socket.disconnect();
+            }
+
+            // 3. Redirect to login page
+            window.location.href = "login.html";
+        });
+    }
 
 </script>
 

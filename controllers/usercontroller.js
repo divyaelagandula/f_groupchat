@@ -1,6 +1,9 @@
 const usermodel=require('../models/user');
 const bcrypt=require('bcrypt');
 const jwt=require('jsonwebtoken');
+const db=require('../utils/dbconncetion');
+const { where } = require('sequelize');
+
 const signup=async (req,res)=>{
     try{
         
@@ -108,9 +111,45 @@ const getJoinedRooms = async (req, res) => {
         res.status(500).json({ success: false, message: 'Internal server error while fetching rooms.' });
     }
 };
+const deleteRoom=async (req,res)=>{
+    try{
+        const roomname=req.params.roomname
+         const userId = req.user.id; 
+         const user=await usermodel.findByPk(userId,{
+              attributes: ['id','joinedRooms']
+         })
+         console.log('actual rooms @@@@@@@@@@',user.joinedRooms)
+         const rooms=user.joinedRooms
+         let newList = rooms.filter(item => item !== roomname);
+         console.log('after changing list bcms',newList)
+        //  const c=await usermodel.update({joinedRooms:newList},{where:{id:userId}}) *not working
+
+        //The most robust way to update a JSON/Array column after fetching the model is to use the instance's set() and save() methods.
+         // 3. 🎯 CRITICAL FIX: Use .set() to explicitly tell Sequelize the field changed.
+        // We use Object.assign([], newList) or simply [...] to create a new reference, 
+        // ensuring change detection works reliably for JSON columns.
+        user.set('joinedRooms', Object.assign([], newList)); 
+
+        // 4. Use the instance's .save() method to persist the changes.
+        await user.save();
+         res.status(200).json({suceses:true})
+
+
+
+
+    }
+    catch(err){
+        console.log(err)
+        res.status(500).json({suceses:false,error:err})
+    }
+    
+
+
+}
 module.exports={
     signup,
     login,
     saverooms,
-    getJoinedRooms
+    getJoinedRooms,
+    deleteRoom
 }

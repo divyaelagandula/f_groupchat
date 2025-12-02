@@ -27,10 +27,10 @@ async function runNightlyArchiving() {
     // Add 'userId' to the list of columns
 const insertQuery = `
     INSERT INTO ArchivedChats (
-        roomName, message, mediaUrl, mimeType, filename, timestamp, createdAt, updatedAt, userId
+        id,roomName, message, mediaUrl, mimeType, filename, timestamp,isdeleted,deletedbyusers,createdAt, updatedAt, userId
     )
     SELECT 
-        roomName, message, mediaUrl, mimeType, filename, timestamp, createdAt, updatedAt, userId
+        id,roomName, message, mediaUrl, mimeType, filename, timestamp,isdeleted,deletedbyusers,createdAt, updatedAt, userId
     FROM 
        \`groups\`
     WHERE 

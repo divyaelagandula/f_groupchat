@@ -6,9 +6,10 @@ module.exports =  (io, socket) => {
 
     socket.on('media', async ({ s3url,file, currentRoomName }) => {
         console.log(`Received from user: ${socket.user.name}, Room: ${currentRoomName}, s3url: ${s3url}`);
-        await group.create({roomName:currentRoomName,mediaUrl:s3url,mimeType:file.mimetype,filename:file.originalname,timestamp:Date.now(),userId:socket.user.id})
+        const result=await group.create({roomName:currentRoomName,mediaUrl:s3url,mimeType:file.mimetype,filename:file.originalname,timestamp:Date.now(),userId:socket.user.id})
         // 4. INCLUDE the room name in the payload for client-side filtering
         io.to(currentRoomName).emit('media', {
+            id:result.id,
             mediaUrl:s3url,
              mimeType:file.mimetype,
               filename:file.originalname,
