@@ -149,7 +149,7 @@ const getArchivedMessages = async (currentUserId,roomName, beforeTimestamp) => {
         }],
         raw: true
     });
-    console.log('messges from archived', messages)
+    // console.log('messges from archived', messages)
     // 3. Reverse the array to send the oldest messages first
     // The frontend needs the list ordered from oldest (to be prepended first) to newest
     // (to butt up against the currently displayed messages).

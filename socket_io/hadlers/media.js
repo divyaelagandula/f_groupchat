@@ -2,7 +2,7 @@ const { now } = require("sequelize/lib/utils");
 const group=require('../../models/group')
 
 module.exports =  (io, socket) => {
-  
+    console.log("📦 Media handler loaded for socket:", socket.id);
 
     socket.on('media', async ({ s3url,file, currentRoomName }) => {
         console.log(`Received from user: ${socket.user.name}, Room: ${currentRoomName}, s3url: ${s3url}`);

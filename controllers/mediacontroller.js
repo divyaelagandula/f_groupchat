@@ -9,6 +9,7 @@ require('dotenv').config()
 
 
 const uploadmedia = async (req, res) => {
+    console.log(req.file)
     // Multer (which ran before this function) populates req.file
     if (!req.file) {
         // This handles cases where no file was selected or the form field name was wrong

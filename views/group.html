@@ -724,8 +724,16 @@ async function sendMessage() {
             });
 
             fileDisplay.textContent = '✅ Upload Complete';
+            console.log(response.data.fileurl)
             currentUserId = response.data.userId;
-            socket.emit('media', { s3url: response.data.fileurl, file: response.data.file, currentRoomName: currentRoomName });
+socket.emit('media', {
+  s3url: response.data.fileurl,
+  file: {
+    mimetype: response.data.file.mimetype,
+    originalname: response.data.file.originalname
+  },
+  currentRoomName
+});
 
             messageInput.value = '';
             clearTimeout(suggestionTimeout);

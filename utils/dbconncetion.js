@@ -1,5 +1,5 @@
 const {Sequelize} = require('sequelize');
-const sequelize=new Sequelize('groupchat','root','Divhari1@',{
+const sequelize=new Sequelize('groupchat','root','Root@123',{
     host:'localhost',
     dialect:'mysql'
 });
